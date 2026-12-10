@@ -118,3 +118,8 @@ claude-profiles() {
 
 # Stop Ctrl+S freezing the terminal (XON/XOFF flow control) so editors can use it
 [[ -o interactive && -t 0 ]] && stty -ixon
+
+# === ipile
+# Toolchain PATHs and the git helpers (gclone, gremote, gitprofile), kept
+# by ipile in its own file so it never has to write into this one.
+[ -f "$HOME/.config/ipile/shell.zsh" ] && . "$HOME/.config/ipile/shell.zsh"

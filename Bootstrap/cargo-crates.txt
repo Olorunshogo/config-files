@@ -1,0 +1,8 @@
+bacon
+cargo-audit
+cargo-deny
+cargo-hack
+culm
+just
+sea-orm-cli
+sqlx-cli

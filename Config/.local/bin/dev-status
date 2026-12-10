@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Reports uncommitted changes in a repo: every changed file, plus a count.
+#
+# Companion to dev-guard/dev-cleanup. Same conventions: read-only, no flags
+# that mutate anything. Point it at any repo (or run it from inside one) to
+# see what has not been committed yet before you move on or switch context.
+
+set -uo pipefail
+
+usage() {
+  echo "usage: dev-status.sh [path-to-repo]" >&2
+  echo "  defaults to the current directory when no path is given" >&2
+}
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+  usage
+  exit 0
+fi
+
+TARGET="${1:-.}"
+
+if [ ! -d "$TARGET" ]; then
+  echo "dev-status: not a directory: $TARGET" >&2
+  exit 1
+fi
+
+REPO_ROOT="$(git -C "$TARGET" rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$REPO_ROOT" ]; then
+  echo "dev-status: not a git repository: $TARGET" >&2
+  exit 1
+fi
+
+STATUS_LINES="$(git -C "$REPO_ROOT" status --porcelain)"
+BRANCH="$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)"
+
+echo "repo:   $REPO_ROOT"
+echo "branch: $BRANCH"
+echo
+
+if [ -z "$STATUS_LINES" ]; then
+  echo "clean, nothing to commit"
+  exit 0
+fi
+
+# === Status code legend
+# Porcelain v1 gives a two-char code per line: index-status + worktree-status.
+# M=modified A=added D=deleted R=renamed C=copied U=unmerged ??=untracked.
+describe_code() {
+  case "$1" in
+    "??") echo "untracked" ;;
+    " M"|"M "|"MM") echo "modified" ;;
+    " A"|"A "|"AM") echo "added" ;;
+    " D"|"D ") echo "deleted" ;;
+    " R"|"R ") echo "renamed" ;;
+    " C"|"C ") echo "copied" ;;
+    "UU"|"AA"|"DD") echo "conflicted" ;;
+    *) echo "changed" ;;
+  esac
+}
+
+COUNT=0
+while IFS= read -r line; do
+  CODE="${line:0:2}"
+  FILE="${line:3}"
+  printf "  %-11s %s\n" "$(describe_code "$CODE")" "$FILE"
+  COUNT=$((COUNT + 1))
+done <<< "$STATUS_LINES"
+
+echo
+echo "$COUNT file(s) not committed"

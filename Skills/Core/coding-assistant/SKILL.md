@@ -85,6 +85,33 @@ Answer directly and clearly. No preamble, no plan needed.
 
 Applies to Cairo, TypeScript, JavaScript, Rust, and CSS.
 
+### The default is no comment (locked 2026-12-04)
+
+Locked after a session filled new files with doc blocks that summarised what each component did, wrapped mid-sentence by width.
+Before writing any comment, it must pass all four checks, or it is not written:
+
+1. It states a non-obvious WHY: a constraint, a workaround, a surprising decision, or a trap the next reader would fall into.
+2. It does not describe what the code, component, function or file does, which the names and the code already say.
+3. It does not narrate history, plans, tickets, the session, or which feature prompted it.
+4. Removing it would leave a reader genuinely likely to break something or get it wrong.
+
+A summary doc block above a component, composable, function or file is banned, however well written:
+
+```ts
+// WRONG - restates what the component does
+/**
+ * Asks the backend, once per signed-in person, which documents they still have to accept, and holds
+ * the shared updated-terms dialog open until they do.
+ */
+
+// RIGHT - nothing, because the code says it; or one line for a real WHY
+// A failed check must never lock someone out of the dashboard.
+```
+
+Form follows sentence count, with no exceptions: one sentence is one `//` line ending in a full stop; two or more sentences is a block with exactly one sentence per line, each line ending in its full stop, never wrapped mid-sentence for width.
+
+Before finishing any task, scan every comment you added in the diff against these checks and delete or rewrite each one that fails, without being asked.
+
 ### Section separators
 
 Top-level section dividers use this exact format:
@@ -108,7 +135,7 @@ Never use decorative separators:
 
 **Locked in 2026-09-08.** A comment goes in exactly one place: **at the top**, above the declaration, block, or function it explains. Nowhere else. There is no trailing-comment exception.
 
-- Never wedge a comment between the members of an interface, object literal, props type, or enum, not even a short one. `deliveryWindow: DateRange // buyer-supplied, not the agent's` is banned exactly as much as a multi-line block would be. If the field is obvious, it gets nothing; if it needs explaining, the explanation goes once at the top of the whole declaration.
+- Never wedge a comment between the members of an interface, object literal, props type, or enum, not even a short one, and not as a `/** */` doc comment either. **Locked again on 2026-11-26** after `MarqueeProps` shipped with a doc comment above two of its fields. A comment sits above the whole block, never between its members. When several fields need explaining, one block above the declaration names each one, `` `speed` is pixels per second, not a duration ``, rather than scattering a line per field. `deliveryWindow: DateRange // buyer-supplied, not the agent's` is banned exactly as much as a multi-line block would be. If the field is obvious, it gets nothing; if it needs explaining, the explanation goes once at the top of the whole declaration.
 - Never scatter a comment per statement inside a function body. One comment above the block it explains, not one trailing each line.
 - If a block is already obvious once the inline comments are removed, do not invent a top-of-block comment to replace them, just delete them.
 
@@ -181,7 +208,7 @@ A WHY is still welcome when it is a property of the declaration itself rather th
 
 Never a block comment wrapping a single sentence, and never a run of `//` lines carrying a multi-sentence paragraph.
 
-Doc comments on an exported declaration keep their `/** ... */` form, the rule governs their content instead: one sentence stays on one line, several sentences get a line each.
+Doc comments on an exported declaration keep their `/** ... */` form, the rule governs their content instead: one sentence stays on one line, several sentences get a line each. A doc comment is still a comment for the placement rule above: `/** ... */` above a **field inside** an interface is wedged, exactly as `//` would be, and goes above the whole declaration instead.
 
 ```ts
 // WRONG - one sentence inflated into a block

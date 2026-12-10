@@ -4,12 +4,13 @@ One repository for the things that make a machine mine: shell and editor
 dotfiles, agent configuration, reusable AI skills, agent memory, and the setup
 guides that explain how they fit together.
 
-It is organised into four categories, each self-contained so a machine can fetch
+It is organised into five categories, each self-contained so a machine can fetch
 only the part it needs:
 
 | Folder | What it holds | Who fetches it |
 | --- | --- | --- |
 | `Config/` | Dotfiles, mirroring `$HOME` path for path | Any machine being set up |
+| `Bootstrap/` | What to install on a fresh machine, package lists, setup scripts | Any machine being set up |
 | `Skills/` | Reusable AI agent skills (`Core/` mine, `Aura/` vendored) | Machines running Claude Code |
 | `Memory/` | Genericized agent memory: conventions and project constraints | Machines running Claude Code |
 | `Guides/` | Prose setup docs that are read, not loaded | Humans, and agents on request |
@@ -18,16 +19,30 @@ only the part it needs:
 
 ```text
 .
+├── Bootstrap/
+│   ├── INSTALL.md               # fresh machine install order
+│   ├── apt-packages.txt         # manually installed apt packages
+│   ├── cargo-crates.txt         # crates added with cargo install
+│   ├── vscode-extensions.txt
+│   ├── dump-manifests.sh        # refreshes the three lists above
+│   └── link-claude-profiles.sh  # ~/.claudeN symlinks + Cloudflare skills
 ├── Config/                      # mirrors $HOME path for path
 │   ├── .claude/
 │   │   ├── CLAUDE.md            # global agent instructions
 │   │   ├── settings.json        # permissions, model, plugins, UI
-│   │   └── statusline-command.sh
+│   │   ├── statusline-command.sh
+│   │   └── git-profiles*.md  MultipleGitAccounts.md  # live copies CLAUDE.md reads
 │   ├── .config/
+│   │   ├── Code/User/           # VS Code settings, keybindings, mcp.json
+│   │   ├── environment.d/       # XDG env for GUI sessions
+│   │   ├── gh/config.yml        # gh aliases (never hosts.yml)
 │   │   ├── git/config           # identity, signing, aliases, merge tools
 │   │   ├── git/ignore           # global gitignore
+│   │   ├── npm/  pnpm/  wget/   # XDG-relocated tool configs
 │   │   ├── nvim/                # LazyVim config
-│   │   └── shell/env            # cross-shell XDG environment
+│   │   ├── shell/env            # cross-shell XDG environment
+│   │   └── systemd/user/        # user services
+│   ├── .local/bin/              # personal scripts (dev-guard, dev-status, ...)
 │   ├── .ssh/config              # host aliases per GitHub account (no keys)
 │   ├── .bashrc  .bash_profile  .profile
 │   ├── .zshrc
@@ -50,6 +65,10 @@ only the part it needs:
 ```
 
 ## Setup
+
+### 0. Install the tools
+
+Follow `Bootstrap/INSTALL.md` first, then come back for the linking steps below.
 
 ### 1. Clone
 
@@ -128,6 +147,10 @@ is its own `~/.claudeN` directory with its own login, over a single shared
 `claude` resolves to `claude1`. Profiles are discovered at shell start, so
 adding `~/.claude5` needs no edit. Run `claude-profiles` to list what resolved.
 
+`Bootstrap/link-claude-profiles.sh 1 2 3 4` creates those profile directories,
+symlinks each one's `skills/`, `CLAUDE.md` and `settings.json` to `~/.claude`,
+and relinks the Cloudflare skills once the marketplace has been fetched.
+
 ### 6. Multiple GitHub accounts
 
 Read `Guides/git-profiles-guide.md`. The one idea to keep: `user.name` and
@@ -161,6 +184,10 @@ rewrites, and `~/.claude` holds the older personal copies.
 | `~/.claude/projects`, `sessions`, `cache`, `history.jsonl`, `telemetry` | Per-machine agent state |
 | Cloudflare and other marketplace skills | Symlinks into a plugin marketplace, reproduced by `extraKnownMarketplaces` in `settings.json` |
 | Per-project memory under `~/.claude/memory` | Keyed by absolute paths; `Memory/` holds the genericized distillation |
+| `~/.claude/skills/synced` | Anthropic account skills, re-synced on login |
+| SSH keys, GPG key, `allowed_signers` | Regenerated on a new machine |
+| Mason packages, rustup toolchains, npm, cargo itself | Come back automatically with LazyVim, rustup and Node |
+| `~/.config/gh/hosts.yml`, `~/.claude/settings.local.json` | Tokens, and machine-specific permission grants |
 
 ### Example env files are never ignored
 
@@ -179,6 +206,11 @@ and motion patterns, React and shadcn/ui components, Supabase and Postgres
 practice, Ethereum development (a full ETHSkills mirror), Bitcoin and Rust
 open-source contribution workflow, workspace and IDE scaffolding, and prompt
 authoring.
+
+Not every Core skill is installed on the current machine. `design-md`,
+`enhance-prompt`, `eth-skills`, `find-skills`, `react-components`, `shadcn-ui`,
+`skill-creator`, `stitch-loop` and `supabase-postgres-best-practices` are kept
+here as an archive; link one in with the loop in setup step 4 when it is needed.
 
 `Skills/Aura` is a vendored pack of roughly a hundred design, motion and
 frontend-craft skills: GSAP, Three.js, WebGL, Tailwind systems, landing page and
@@ -207,8 +239,8 @@ The live web version of ETHSkills is at
 - [ ] **Decide one repo or two.** Dotfiles and skill packs have different
       audiences and very different sizes. Sparse checkout makes one repo
       workable for now; a split stays open if `Skills/Aura` keeps growing.
-- [ ] **Widen `Config/` coverage.** Ghostty, VS Code settings and keybindings,
-      `tmux`, and a `.editorconfig` are all unmanaged today.
+- [ ] **Widen `Config/` coverage.** Ghostty (empty today), `tmux`, a
+      `.editorconfig` and GNOME `dconf` settings are still unmanaged.
 - [ ] **CI on the configs.** Lint shell files with `shellcheck`, validate the
       JSON, and assert that no secret pattern or absolute home path has entered
       a tracked file.

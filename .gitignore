@@ -441,6 +441,9 @@ FodyWeavers.xsd
 # === Config/ holds this machine's tracked dotfiles, so the agent-dir ignores above must not swallow it
 !Config/.claude/
 !Config/.claude/**
+# personal scripts live in ~/.local/bin, which both this file and the global ignore treat as build output
+!Config/.local/bin/
+!Config/.local/bin/*
 # never track secrets or local machine state, even under Config/
 Config/.config/git/credentials
 Config/.ssh/id_*

@@ -1,0 +1,13 @@
+brave-browser
+build-essential
+cmux-browser-stable
+code
+containerd.io
+docker-buildx-plugin
+docker-ce
+docker-ce-cli
+docker-compose-plugin
+fd-find
+git-filter-repo
+redis-server
+zsh

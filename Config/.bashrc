@@ -121,7 +121,7 @@ if ! shopt -oq posix; then
 fi
 
 # pnpm
-export PNPM_HOME='/home/olorunshogo/.local/share/pnpm'
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   ":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
@@ -138,7 +138,7 @@ export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
 export PATH="${HOME}/.local/bin:$PATH"
 
 
-export PATH="$PATH:/home/olorunshogo/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
 
 
 
@@ -177,3 +177,8 @@ export PATH=$PATH:/usr/local/go/bin
 
 # Stop Ctrl+S freezing the terminal (XON/XOFF flow control) so editors can use it
 [[ $- == *i* ]] && stty -ixon
+
+# === ipile
+# Toolchain PATHs and the git helpers (gclone, gremote, gitprofile), kept
+# by ipile in its own file so it never has to write into this one.
+[ -f "$HOME/.config/ipile/shell.bash" ] && . "$HOME/.config/ipile/shell.bash"

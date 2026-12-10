@@ -30,7 +30,6 @@
       "/home/olorunshogo/.local/share/pnpm"
     ]
   },
-  "model": "claude-opus-5",
   "worktree": {
     "baseRef": "fresh"
   },

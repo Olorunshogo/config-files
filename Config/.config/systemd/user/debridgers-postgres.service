@@ -1,0 +1,11 @@
+[Unit]
+Description=Debridgers local Postgres 16
+
+[Service]
+Environment=LD_LIBRARY_PATH=%h/.local/opt/postgresql/usr/lib/x86_64-linux-gnu
+ExecStart=%h/.local/opt/postgresql/usr/lib/postgresql/16/bin/postgres -D %h/.local/share/debridgers/postgres
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

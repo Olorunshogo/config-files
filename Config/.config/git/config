@@ -1,7 +1,3 @@
-[user]
-	name = Olorunshogo Moses BAMTEFA
-	email = shownzy001@gmail.com
-	signingkey = /home/olorunshogo/.ssh/id_ed25519.pub
 [gpg]
 	format = ssh
 [commit]
@@ -34,7 +30,7 @@
 [color "status"]
 	untracked = red
 [credential]
-	helper = store --file /home/olorunshogo/.config/git/credentials
+	helper = store --file ~/.config/git/credentials
 [alias]
 	lg = log --graph --oneline --decorate --all
 	st = status
@@ -52,4 +48,4 @@
 [rerere]
 	enabled = true
 [gpg "ssh"]
-	allowedSignersFile = /home/olorunshogo/.ssh/allowed_signers
+	allowedSignersFile = ~/.ssh/allowed_signers
